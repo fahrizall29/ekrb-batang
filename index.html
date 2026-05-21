@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-KRB Batang - BPBD Kabupaten Batang</title>
+  
+  <!-- Pustaka Ikon Tabler Icons & Chart.js -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <style>
+    /* Reset & Variabel */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --red: #D85A30;
+      --amber: #BA7517;
+      --green: #3B6D11;
+      --blue: #185FA5;
+      --teal: #0F6E56;
+      --gray: #5F5E5A;
+      --bg: #F1EFE8;
+      --card: #ffffff;
+      --border: rgba(0,0,0,0.12);
+      --text: #2C2C2A;
+      --muted: #5F5E5A;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --card: #2c2c2a;
+        --border: rgba(255,255,255,0.12);
+        --text: #F1EFE8;
+        --muted: #B4B2A9;
+      }
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navigasi Mobile-Friendly */
+    .nav {
+      background: var(--card);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      margin-right: auto;
+    }
+
+    .nav-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--red);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .nav-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .nav-btn {
+      padding: 18px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--red);
+      border-bottom-color: var(--red);
+    }
+
+    /* Konten Halaman */
+    .page {
+      display: none;
+      padding: 1rem;
+      flex: 1;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(216, 90, 48, 0.15);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* Statistik Utama */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Grid Grafik */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .chart-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Fitur Pencarian */
+    .search-bar {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 12px 12px 12px 40px;
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-bar .ti-search {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    /* Tabel & Daftar Kecamatan */
+    .kec-table {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .kec-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 0.5px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .kec-row:last-child {
+      border-bottom: none;
+    }
+
+    .kec-row:hover, .kec-row:active {
+      background: var(--bg);
+    }
+
+    .kec-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(216, 90, 48, 0.1);
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .kec-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kec-info {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .risk-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* Pill Badges */
+    .pill {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .pill-t { background: #FCEBEB; color: #A32D2D; }
+    .pill-s { background: #FAEEDA; color: #854F0B; }
+    .pill-r { background: #EAF3DE; color: #3B6D11; }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Modal Pop-up Mobile Responsif */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end; /* Membuka dari bawah di HP */
+      justify-content: center;
+    }
+
+    @media (min-width: 600px) {
+      .modal-bg {
+        align-items: center;
+        padding: 1.5rem;
+      }
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px 16px 0 0; /* Rounded atas khas aplikasi mobile */
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border: 0.5px solid var(--border);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .modal {
+        border-radius: 16px;
+        max-width: 560px;
+        max-height: 90vh;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-head {
+      padding: 1.25rem;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 1;
+    }
+
+    .modal-head h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--bg);
+      cursor: pointer;
+      color: var(--text);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+    }
+
+    /* Grid Info Detail di Dalam Modal */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 1.25rem;
+    }
+
+    .detail-stat {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .detail-stat .val {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .detail-stat .lbl {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin: 1rem 0 .5rem;
+    }
+
+    /* Daftar Bencana & Mitigasi */
+    .bencana-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bencana-row {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 0.5px solid var(--border);
+      background: var(--bg);
+    }
+
+    .bencana-icon {
+      font-size: 18px;
+      width: 24px;
+      color: var(--red);
+      margin-top: 2px;
+    }
+
+    .bencana-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .bencana-desa {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .mitigasi-box {
+      background: var(--card);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.5;
+      margin-top: 6px;
+      border: 0.5px solid var(--border);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 0.5px solid var(--border);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Navigasi -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo"><i class="ti ti-shield"></i></div>
+      <div>
+        <div class="nav-title">E-KRB Batang</div>
+        <div class="nav-sub">BPBD Kabupaten Batang</div>
+      </div>
+    </div>
+    <button class="nav-btn active" onclick="showPage('home', this)"><i class="ti ti-home"></i> Home</button>
+    <button class="nav-btn" onclick="showPage('detail', this)"><i class="ti ti-list"></i> Detail</button>
+  </nav>
+
+  <!-- Halaman Beranda -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="badge"><i class="ti ti-wifi-off"></i> Offline Mode</div>
+      <h1>Informasi Kerawanan Risiko Bencana</h1>
+      <p>Kabupaten Batang — Sistem Informasi E-KRB Mandiri © BPBD Kabupaten Batang. Dapat dijalankan langsung tanpa koneksi internet.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val">15</div><div class="stat-lbl">Kecamatan</div></div>
+      <div class="stat"><div class="stat-val">829k</div><div class="stat-lbl">Total Penduduk</div></div>
+      <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Jenis Bencana</div></div>
+      <div class="stat"><div class="stat-val">757 km²</div><div class="stat-lbl">Luas Wilayah</div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card full">
+        <div class="chart-title"><i class="ti ti-chart-bar"></i> Potensi bencana per kecamatan</div>
+        <div style="position:relative; width:100%; height:300px">
+          <canvas id="chartPotensiBencana"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-title"><i class="ti ti-droplet"></i> Distribusi tingkat banjir</div>
+        <div style="position:relative; width:100%; height:180px">
+          <canvas id="chartBanjir"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card">
+        <div class="chart-title"><i class="ti ti-mountain"></i> Distribusi tingkat longsor</div>
+        <div style="position:relative; width:100%; height:180px">
+          <canvas id="chartLongsor"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card full">
+        <div class="chart-title"><i class="ti ti-alert-triangle"></i> Potensi Khusus Wilayah</div>
+        <div style="position:relative; width:100%; height:240px">
+          <canvas id="chartSpecial"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Sistem Informasi E-KRB Mandiri © BPBD Batang</div>
+  </div>
+
+  <!-- Halaman Detail -->
+  <div id="page-detail" class="page">
+    <div class="search-bar">
+      <i class="ti ti-search"></i>
+      <input type="text" id="searchInput" placeholder="Cari kecamatan..." oninput="filterKec()" />
+    </div>
+    <div class="kec-table" id="kecTable"></div>
+  </div>
+</div>
+
+<!-- Modal Detail Kecamatan -->
+<div class="modal-bg" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+// Data Utama Terintegrasi
+const DATA = [
+  {nama:"Bandar",penduduk:74070,luas:79.37,kepadatan:933,banjir:{potensi:"Rendah–Sedang",luas:656,desa:"Tumbrep, Wonokerto, Bandar"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Tumbrep, Wonokerto, Bandar, Binangun"},cuacaEkstrem:{tingkat:"Sedang",desa:"Tumbrep, Bandar, Wonokerto"},gempa:{potensi:"Sedang",desa:"Tumbrep, Wonokerto, Bandar"},kekeringan:{tingkat:"Sedang",luas:7937,desa:"Desa wilayah tengah"},longsor:{tingkat:"Sedang–Tinggi",luas:9481,desa:"Desa wilayah tengah berbukit"},wabah:{tingkat:"Rendah",desa:"Desa wilayah tengah"},likuefaksi:{tingkat:"Rendah",desa:"Desa wilayah tengah selatan"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Banyuputih",penduduk:37803,luas:42.33,kepadatan:893,banjir:{potensi:"Sedang",luas:799,desa:"Banyuputih, Kedawung, Kalangsono"},banjirBandang:{potensi:"Tinggi",desa:"Kalangsono, Kedawung, Banyuputih"},cuacaEkstrem:{tingkat:"Sedang–Tinggi",desa:"Banyuputih, Kedawung, Kalangsono"},gempa:{potensi:"Sedang",desa:"Banyuputih, Kedawung, Kalangsono"},kekeringan:{tingkat:"Sedang",luas:4233,desa:"Desa sekitar jalur pantura"},longsor:{tingkat:"Tinggi",luas:4452,desa:"Desa perbukitan timur laut"},wabah:{tingkat:"Rendah",desa:"Desa wilayah timur laut"},likuefaksi:{tingkat:"Rendah",desa:"Desa bagian timur laut"},abrasi:{potensi:"Sedang–Tinggi",luas:133,desa:"Depok, Kedawung, Kalangsono"}},
+  {nama:"Batang",penduduk:138026,luas:39.39,kepadatan:3504,banjir:{potensi:"Tinggi",luas:2711,desa:"Pasekaran, Kauman, Kasepuhan, Proyonanggan"},banjirBandang:{potensi:"Rendah",desa:"Denasri Kulon, Denasri Wetan, Klidang Lor"},cuacaEkstrem:{tingkat:"Tinggi",desa:"Kauman, Kasepuhan, Proyonanggan, Pasekaran"},gempa:{potensi:"Sedang",desa:"Kauman, Pasekaran, Proyonanggan"},kekeringan:{tingkat:"Sedang",luas:3939,desa:"Kasepuhan, proyonanggan, kauman"},longsor:{tingkat:"Rendah",luas:3709,desa:"Desa wilayah pesisir dan kota"},wabah:{tingkat:"Tinggi",desa:"Desa wilayah kota dan pesisir"},likuefaksi:{tingkat:"Sedang",desa:"Desa pesisir dan dataran rendah"},abrasi:{potensi:"Sedang–Tinggi",luas:162,desa:"Klidang Lor, Klidang Wetan, Karangasem Utara"}},
+  {nama:"Bawang",penduduk:57006,luas:76.97,kepadatan:741,banjir:{potensi:"Rendah",luas:345,desa:"Bawang, Candigugur, Deles"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Bawang, Candigugur, Deles, Bismo"},cuacaEkstrem:{tingkat:"Rendah",desa:"Bawang, Candigugur, Deles"},gempa:{potensi:"Sedang",desa:"Bawang, Candigugur, Deles"},kekeringan:{tingkat:"Sedang",luas:7697,desa:"Desa tenggara"},longsor:{tingkat:"Tinggi",luas:7576,desa:"Desa pegunungan tenggara"},wabah:{tingkat:"Rendah",desa:"Desa tenggara selatan"},likuefaksi:{tingkat:"Rendah",desa:"Desa tenggara selatan"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Blado",penduduk:46808,luas:96.45,kepadatan:485,banjir:{potensi:"Rendah",luas:358,desa:"Blado, Keteleng, Keputon"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Blado, Keputon, Keteleng, Kambangan"},cuacaEkstrem:{tingkat:"Rendah–Sedang",desa:"Blado, Keputon, Keteleng"},gempa:{potensi:"Sedang",desa:"Blado, Keteleng, Keputon"},kekeringan:{tingkat:"Rendah",luas:9645,desa:"Desa pegunungan Blado"},longsor:{tingkat:"Tinggi",luas:8074,desa:"Desa pegunungan tengah selatan"},wabah:{tingkat:"Rendah",desa:"Desa pegunungan selatan"},likuefaksi:{tingkat:"Rendah",desa:"Desa pegunungan selatan"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Gringsing",penduduk:65040,luas:79.74,kepadatan:816,banjir:{potensi:"Tinggi",luas:3226,desa:"Plelen, Sidorejo, Yosorejo, Sawangan"},banjirBandang:{potensi:"Tinggi",desa:"Plelen, Sidorejo, Yosorejo, Sawangan"},cuacaEkstrem:{tingkat:"Tinggi",desa:"Plelen, Yosorejo, Sidorejo"},gempa:{potensi:"Sedang",desa:"Plelen, Sidorejo, Yosorejo"},kekeringan:{tingkat:"Sedang",luas:7974,desa:"Desa pesisir timur"},longsor:{tingkat:"Tinggi",luas:7775,desa:"Desa perbukitan timur"},wabah:{tingkat:"Rendah",desa:"Desa pesisir timur"},likuefaksi:{tingkat:"Sedang",desa:"Desa pesisir timur"},abrasi:{potensi:"Tinggi",luas:256,desa:"Yosorejo, Sidorejo, Plelen, Sawangan"}},
+  {nama:"Kandeman",penduduk:57444,luas:40.64,kepadatan:1414,banjir:{potensi:"Sedang–Tinggi",luas:1760,desa:"Karanggeneng, Ujungnegoro, Tragung"},banjirBandang:{potensi:"Sedang",desa:"Tragung, Juragan, Karanggeneng"},cuacaEkstrem:{tingkat:"Tinggi",desa:"Ujungnegoro, Karanggeneng, Bakalan"},gempa:{potensi:"Sedang",desa:"Ujungnegoro, Karanggeneng, Tragung"},kekeringan:{tingkat:"Sedang",luas:4064,desa:"Desa wilayah utara"},longsor:{tingkat:"Rendah",luas:4238,desa:"Desa dataran rendah"},wabah:{tingkat:"Sedang",desa:"Desa wilayah utara"},likuefaksi:{tingkat:"Sedang",desa:"Desa wilayah pesisir utara"},abrasi:{potensi:"Tinggi",luas:195,desa:"Ujungnegoro, Karanggeneng, Juragan"}},
+  {nama:"Limpung",penduduk:45368,luas:32.72,kepadatan:1387,banjir:{potensi:"Rendah–Sedang",luas:326,desa:"Limpung, Lobang, Babadan"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Limpung, Lobang, Babadan, Kalisalak"},cuacaEkstrem:{tingkat:"Sedang",desa:"Limpung, Babadan, Lobang"},gempa:{potensi:"Sedang",desa:"Limpung, Lobang, Babadan"},kekeringan:{tingkat:"Sedang",luas:3272,desa:"Desa wilayah tengah–timur"},longsor:{tingkat:"Sedang",luas:3532,desa:"Desa perbukitan timur tengah"},wabah:{tingkat:"Rendah",desa:"Desa wilayah tengah–timur"},likuefaksi:{tingkat:"Rendah",desa:"Desa wilayah tengah timur"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Pecalungan",penduduk:33188,luas:33.42,kepadatan:993,banjir:{potensi:"Rendah–Sedang",luas:280,desa:"Pecalungan, Selokarto, Gemuh"},banjirBandang:{potensi:"Sedang",desa:"Pecalungan, Selokarto, Gemuh, Gombong"},cuacaEkstrem:{tingkat:"Sedang",desa:"Pecalungan, Gemuh, Selokarto"},gempa:{potensi:"Sedang",desa:"Pecalungan, Selokarto, Gemuh"},kekeringan:{tingkat:"Sedang",luas:3342,desa:"Desa wilayah tengah"},longsor:{tingkat:"Sedang",luas:3287,desa:"Desa lembah dan perbukitan"},wabah:{tingkat:"Rendah",desa:"Desa wilayah tengah"},likuefaksi:{tingkat:"Rendah",desa:"Desa wilayah tengah"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Reban",penduduk:41726,luas:69.47,kepadatan:601,banjir:{potensi:"Rendah",luas:329,desa:"Reban, Tambahrejo, Sojomerto"},banjirBandang:{potensi:"Sedang",desa:"Reban, Tambahrejo, Sojomerto"},cuacaEkstrem:{tingkat:"Rendah",desa:"Reban, Sojomerto, Tambahrejo"},gempa:{potensi:"Sedang",desa:"Reban, Tambahrejo, Sojomerto"},kekeringan:{tingkat:"Sedang",luas:6947,desa:"Desa selatan"},longsor:{tingkat:"Tinggi",luas:6859,desa:"Desa pegunungan selatan"},wabah:{tingkat:"Rendah",desa:"Desa selatan"},likuefaksi:{tingkat:"Rendah",desa:"Desa selatan"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Subah",penduduk:54435,luas:91.43,kepadatan:595,banjir:{potensi:"Sedang",luas:1592,desa:"Sengon, Kemiri Barat, Gondang"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Sengon, Gondang, Kemiri Barat"},cuacaEkstrem:{tingkat:"Sedang",desa:"Kemiri Barat, Sengon, Gondang"},gempa:{potensi:"Sedang",desa:"Sengon, Kemiri Barat, Gondang"},kekeringan:{tingkat:"Sedang",luas:9143,desa:"Desa bagian tengah-utara"},longsor:{tingkat:"Sedang–Tinggi",luas:8987,desa:"Desa perbukitan utara"},wabah:{tingkat:"Rendah–Sedang",desa:"Desa bagian utara–tengah"},likuefaksi:{tingkat:"Rendah",desa:"Desa wilayah tengah"},abrasi:{potensi:"Rendah",luas:200,desa:"Sengon, Menguneng"}},
+  {nama:"Tersono",penduduk:41881,luas:51.36,kepadatan:816,banjir:{potensi:"Rendah",luas:405,desa:"Tersono, Pujut, Kranggan"},banjirBandang:{potensi:"Sedang",desa:"Tersono, Kranggan, Pujut, Harjowinangun"},cuacaEkstrem:{tingkat:"Sedang",desa:"Tersono, Kranggan, Pujut"},gempa:{potensi:"Sedang",desa:"Tersono, Kranggan, Pujut"},kekeringan:{tingkat:"Sedang",luas:5136,desa:"Desa wilayah tenggara"},longsor:{tingkat:"Tinggi",luas:5152,desa:"Desa wilayah tenggara"},wabah:{tingkat:"Rendah",desa:"Desa tenggara"},likuefaksi:{tingkat:"Rendah",desa:"Desa tenggara"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Tulis",penduduk:40357,luas:44.05,kepadatan:916,banjir:{potensi:"Sedang–Tinggi",luas:1282,desa:"Simbangjati, Jolosekti, Sembojo"},banjirBandang:{potensi:"Sedang",desa:"Simbangjati, Kaliboyo, Jolosekti"},cuacaEkstrem:{tingkat:"Sedang–Tinggi",desa:"Jolosekti, Simbangjati, Sembojo"},gempa:{potensi:"Sedang",desa:"Simbangjati, Sembojo, Jolosekti"},kekeringan:{tingkat:"Sedang",luas:4405,desa:"Desa pesisir Tulis"},longsor:{tingkat:"Sedang",luas:4579,desa:"Desa bagian utara"},wabah:{tingkat:"Sedang",desa:"Desa pesisir dan perbatasan Subah"},likuefaksi:{tingkat:"Sedang",desa:"Desa pesisir utara"},abrasi:{potensi:"Sedang",luas:89,desa:"Kedungsegog, Sembojo, Simbangjati"}},
+  {nama:"Warungasem",penduduk:55801,luas:24.45,kepadatan:2282,banjir:{potensi:"Sedang–Tinggi",luas:1204,desa:"Cepokokuning, Kalibeluk"},banjirBandang:{potensi:"Sedang",desa:"Cepokokuning, Kalibeluk"},cuacaEkstrem:{tingkat:"Sedang–Tinggi",desa:"Cepokokuning, Kalibeluk"},gempa:{potensi:"Sedang",desa:"Cepokokuning, Kalibeluk"},kekeringan:{tingkat:"-",luas:"-",desa:"-"},longsor:{tingkat:"-",luas:"-",desa:"-"},wabah:{tingkat:"-",desa:"-"},likuefaksi:{tingkat:"-",desa:"-"},abrasi:{potensi:"-",luas:"-",desa:"-"}},
+  {nama:"Wonotunggal",penduduk:39930,luas:55.43,kepadatan:720,banjir:{potensi:"Rendah",luas:487,desa:"Wonotunggal, Brayo, Brokoh"},banjirBandang:{potensi:"Sedang–Tinggi",desa:"Wonotunggal, Brokoh, Brayo"},cuacaEkstrem:{tingkat:"Rendah",desa:"Wonotunggal, Brokoh, Brayo"},gempa:{potensi:"Sedang",desa:"desa Wonotunggal, Brokoh, Brayo"},kekeringan:{tingkat:"Rendah",luas:5543,desa:"Desa pegunungan selatan barat"},longsor:{tingkat:"Tinggi",luas:5497,desa:"Desa pegunungan selatan barat"},wabah:{tingkat:"Rendah",desa:"Desa pegunungan selatan barat"},likuefaksi:{tingkat:"Rendah",desa:"Desa pegunungan selatan barat"},abrasi:{potensi:"-",luas:"-",desa:"-"}}
+];
+
+const MITIGASI = {
+  "Banjir":"Penataan tata ruang berbasis risiko banjir, perlindungan DAS, peningkatan drainase, pengembangan EWS terintegrasi, dan penguatan DESTANA.",
+  "Banjir Bandang":"Konservasi DAS hulu, pembangunan check dam, revitalisasi tanggul, penataan bantaran sungai, dan edukasi evakuasi mandiri.",
+  "Cuaca Ekstrem":"Rehabilitasi vegetasi penahan angin, pemangkasan pohon rawan tumbang, sosialisasi berkala, dan penguatan struktur atap.",
+  "Gempa Bumi":"Penerapan standar bangunan tahan gempa (retrofitting), simulasi evakuasi mandiri, dan penyediaan jalur evakuasi aman.",
+  "Kekeringan":"Pembangunan embung/sumur resapan, distribusi air bersih darurat, rehabilitasi tangkapan air, dan program hemat air.",
+  "Longsor":"Pemasangan jaring pengaman/turap pada lereng kritis, penanaman rumput akar wangi, dan pembatasan bangunan di lereng curam.",
+  "Wabah Penyakit":"Peningkatan sanitasi lingkungan, fogging terjadwal, optimalisasi poskesdes, dan surveilans ketat kasus aktif.",
+  "Abrasi":"Penanaman sabuk hijau mangrove, pembangunan breakwater (pemecah gelombang), dan pembatasan aktivitas merusak pesisir.",
+  "Likuefaksi":"Zonasi wilayah rawan tinggi, larangan konstruksi berat di zona rentan, densifikasi tanah, serta jalur evakuasi."
+};
+
+// Logika Perhitungan Skor Risiko Bencana
+function riskScore(d){
+  let s=0;
+  const p2n=(p)=>{
+    if(!p||p==='-') return 0;
+    p=p.toLowerCase();
+    if(p.includes('tinggi')) return p.includes('sedang')?2:3;
+    if(p.includes('sedang')) return p.includes('rendah')?1:2;
+    if(p.includes('rendah')) return 1;
+    return 0;
+  };
+  s+=p2n(d.banjir.potensi); s+=p2n(d.banjirBandang.potensi); s+=p2n(d.cuacaEkstrem.tingkat);
+  s+=p2n(d.longsor.tingkat); s+=p2n(d.wabah.tingkat); s+=p2n(d.abrasi.potensi);
+  return s;
+}
+
+function pillClass(val){
+  if(!val||val==='-') return 'pill-r';
+  const v=val.toLowerCase();
+  if(v.includes('tinggi') && !v.includes('rendah')) return 'pill-t';
+  if(v.includes('sedang')) return 'pill-s';
+  return 'pill-r';
+}
+
+// Navigasi Halaman
+function showPage(pageId, btnElement){
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  
+  document.getElementById('page-' + pageId).classList.add('active');
+  btnElement.classList.add('active');
+  
+  if(pageId === 'detail') renderTable(DATA);
+}
+
+// Filter Pencarian
+function filterKec(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  renderTable(DATA.filter(d => d.nama.toLowerCase().includes(q)));
+}
+
+// Render List Kecamatan
+function renderTable(data){
+  const tbl = document.getElementById('kecTable');
+  tbl.innerHTML = '';
+  data.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'kec-row';
+    row.innerHTML = `
+      <div class="kec-num">${i+1}</div>
+      <div style="flex:1">
+        <div class="kec-name">Kec. ${d.nama}</div>
+        <div class="kec-info">${d.penduduk.toLocaleString('id-ID')} jiwa · ${d.luas} km²</div>
+        <div class="risk-pills">
+          <span class="pill ${pillClass(d.banjir.potensi)}">Banjir: ${d.banjir.potensi}</span>
+          <span class="pill ${pillClass(d.longsor.tingkat)}">Longsor: ${d.longsor.tingkat}</span>
+        </div>
+      </div>
+      <i class="ti ti-chevron-right chevron"></i>`;
+    row.onclick = () => showModal(d);
+    tbl.appendChild(row);
+  });
+}
+
+// Buka Modal Pop-up
+function showModal(d){
+  const bencanaList = [
+    {icon:'ti-droplet', name:'Banjir', potensi:d.banjir.potensi, desa:d.banjir.desa, luas:d.banjir.luas, mit:'Banjir'},
+    {icon:'ti-waves', name:'Banjir Bandang', potensi:d.banjirBandang.potensi, desa:d.banjirBandang.desa, luas:null, mit:'Banjir Bandang'},
+    {icon:'ti-wind', name:'Cuaca Ekstrem', potensi:d.cuacaEkstrem.tingkat, desa:d.cuacaEkstrem.desa, luas:null, mit:'Cuaca Ekstrem'},
+    {icon:'ti-seismograph', name:'Gempa Bumi', potensi:d.gempa.potensi, desa:d.gempa.desa, luas:null, mit:'Gempa Bumi'},
+    {icon:'ti-sun', name:'Kekeringan', potensi:d.kekeringan.tingkat, desa:d.kekeringan.desa, luas:d.kekeringan.luas, mit:'Kekeringan'},
+    {icon:'ti-mountain', name:'Longsor', potensi:d.longsor.tingkat, desa:d.longsor.desa, luas:d.longsor.luas, mit:'Longsor'},
+    {icon:'ti-virus', name:'Wabah Penyakit', potensi:d.wabah.tingkat, desa:d.wabah.desa, luas:null, mit:'Wabah Penyakit'},
+    {icon:'ti-wave-sine', name:'Abrasi', potensi:d.abrasi.potensi, desa:d.abrasi.desa, luas:d.abrasi.luas, mit:'Abrasi'},
+    {icon:'ti-droplets', name:'Likuefaksi', potensi:d.likuefaksi.tingkat, desa:d.likuefaksi.desa, luas:null, mit:'Likuefaksi'},
+  ];
+
+  const bencanaHTML = bencanaList.filter(b => b.potensi && b.potensi !== '-').map(b => `
+    <div class="bencana-row">
+      <i class="ti ${b.icon} bencana-icon"></i>
+      <div style="flex:1">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+          <span class="bencana-name">${b.name}</span>
+          <span class="pill ${pillClass(b.potensi)}">${b.potensi}</span>
+        </div>
+        <div class="bencana-desa"><strong>Lokasi:</strong> ${b.desa}${b.luas && b.luas !== '-' ? ' · <strong>Luas:</strong> '+b.luas+' Ha' : ''}</div>
+        <div class="mitigasi-box"><strong>Mitigasi:</strong> ${MITIGASI[b.mit] || ''}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-head">
+      <div>
+        <h2>Kecamatan ${d.nama}</h2>
+        <div class="modal-sub">Kabupaten Batang — Profil Kebencanaan</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="detail-stat"><div class="val">${d.penduduk.toLocaleString('id-ID')}</div><div class="lbl">Penduduk (Jiwa)</div></div>
+        <div class="detail-stat"><div class="val">${d.luas} km²</div><div class="lbl">Luas Wilayah</div></div>
+        <div class="detail-stat"><div class="val">${d.kepadatan.toLocaleString('id-ID')}</div><div class="lbl">Kepadatan (/km²)</div></div>
+      </div>
+      <div class="section-title">Risiko & Mitigasi Bencana</div>
+      <div class="bencana-list">${bencanaHTML}</div>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+}
+
+// Inisialisasi Grafik & Setelan Warna Tema (Dark/Light)
+const sorted = [...DATA].sort((a,b) => riskScore(b) - riskScore(a));
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const textWarna = isDark ? '#B4B2A9' : '#5F5E5A';
+
+new Chart(document.getElementById('chartPotensiBencana'), {
+  type: 'bar',
+  data: {
+    labels: sorted.map(d => d.nama),
+    datasets: [{
+      data: sorted.map(d => riskScore(d)),
+      backgroundColor: sorted.map(d => { const s=riskScore(d); return s>=10?'#E24B4A':s>=7?'#EF9F27':'#639922'; }),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: textWarna, font: { size: 10 } }, grid: { display: false } },
+      y: { ticks: { color: textWarna }, grid: { color: isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartBanjir'), {
+  type: 'doughnut',
+  data: { labels: ['Tinggi', 'Sedang', 'Rendah'], datasets: [{ data: [2,6,5], backgroundColor: ['#E24B4A','#EF9F27','#639922'] }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: textWarna, font: { size: 11 } } } } }
+});
+
+new Chart(document.getElementById('chartLongsor'), {
+  type: 'doughnut',
+  data: { labels: ['Tinggi', 'Sedang', 'Rendah'], datasets: [{ data: [8,5,2], backgroundColor: ['#E24B4A','#EF9F27','#639922'] }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: textWarna, font: { size: 11 } } } } }
+});
+
+const spKec = ['Gringsing','Kandeman','Batang','Banyuputih','Tulis','Subah'];
+new Chart(document.getElementById('chartSpecial'), {
+  type: 'bar',
+  data: {
+    labels: spKec,
+    datasets: [
+      { label: 'Banjir Bandang', data: [3,2,1,3,2,2], backgroundColor: '#185FA5', borderRadius: 3 },
+      { label: 'Abrasi', data: [3,3,2,2,2,1], backgroundColor: '#0F6E56', borderRadius: 3 },
+      { label: 'Wabah Penyakit', data: [1,2,3,1,2,1], backgroundColor: '#993C1D', borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { color: textWarna, boxWidth: 12 } } },
+    scales: {
+      x: { ticks: { color: textWarna }, grid: { display: false } },
+      y: { ticks: { display: false }, grid: { display: false }, max: 4 }
+    }
+  }
+});
+
+renderTable(DATA);
+</script>
+</body>
+</html>
